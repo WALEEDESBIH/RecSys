@@ -1,0 +1,354 @@
+:root{
+  --bg:#0b1220;
+  --card:#0f1b33;
+  --card2:#101f3d;
+  --text:#e9eefc;
+  --muted:#a7b3d1;
+  --line:rgba(255,255,255,0.08);
+  --accent:#5aa7ff;
+  --good:#41d18a;
+  --bad:#ff6b6b;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(90,167,255,.25),transparent),var(--bg);
+  color:var(--text);
+}
+
+.container{max-width:1200px;margin:0 auto;padding:18px}
+
+.topbar{
+  border-bottom:1px solid var(--line);
+  background:rgba(0,0,0,.18);
+  backdrop-filter:blur(8px);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.brand{display:flex;gap:12px;align-items:center}
+.logo{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(90,167,255,.9),rgba(65,209,138,.7));
+  font-weight:800;
+}
+.topbar .container{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  border:1px solid var(--line);
+  padding:6px 10px;border-radius:999px;
+  background:rgba(255,255,255,.03);
+  font-size:12px;
+}
+.pill code{color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+.card{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.25);
+}
+.card h2{margin:0 0 10px 0;font-size:18px}
+
+.form .row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1;min-width:160px;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+label{font-size:13px;color:var(--muted)}
+input,select{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  padding:10px;
+  border-radius:12px;
+  outline:none;
+}
+select{min-height:120px}
+small{color:var(--muted)}
+
+.check{display:flex;align-items:center;gap:8px;color:var(--muted);margin:10px 0}
+.check input{width:18px;height:18px}
+
+.weights{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.weights summary{cursor:pointer;color:var(--accent)}
+
+.actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:1px solid rgba(90,167,255,.35);
+  background:rgba(90,167,255,.14);
+  color:var(--text);
+  padding:10px 14px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+}
+.btn:hover{background:rgba(90,167,255,.22)}
+.btn.btn-ghost,.btn-ghost{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.18);
+  color:#d7e6ff;
+}
+.btn.btn-ghost:hover,.btn-ghost:hover{border-color:rgba(255,255,255,.3)}
+
+.alert{
+  margin-top:12px;
+  border:1px solid rgba(255,107,107,.35);
+  background:rgba(255,107,107,.12);
+  padding:10px;
+  border-radius:12px;
+}
+
+.split{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted)}
+
+/* =========================
+   3D PHONE PREVIEW (YOUR HTML)
+   ========================= */
+
+/* viewer لازم "يحتضن" المشهد فقط */
+.viewer{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:fit-content;
+  height:fit-content;
+  max-width:100%;
+  margin:0 auto;
+  padding:0;                 /* ✅ لا فراغ */
+  border:0;                  /* ✅ لا إطار كبير */
+  background:transparent;     /* ✅ */
+  overflow:visible;           /* ✅ الدوران ما ينقص */
+  border-radius:16px;
+}
+
+/* scene بدون padding يزيد الإطار */
+.phone3d-scene{
+  position:relative;
+  width:fit-content;
+  height:fit-content;
+  max-width:100%;
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  perspective:900px;
+  overflow:visible;          /* ✅ */
+  padding:0;                 /* ✅ */
+  gap:10px;
+}
+
+/* حجم الهاتف نفسه (لا تغييره) */
+.phone3d-cube{
+  width:160px;
+  height:300px;
+  position:relative;
+  transform-style:preserve-3d;
+  --rx:-12deg;
+  --ry:18deg;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .08s linear;
+}
+
+/* الوجه هو اللي يعطي شكل احترافي */
+.phone3d-cube .face{
+  position:absolute;
+  inset:0;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(90,167,255,.08);
+  box-shadow:0 18px 55px rgba(0,0,0,.40);
+  overflow:hidden;
+  backface-visibility:hidden;
+}
+
+.phone3d-cube .front{
+  transform: translateZ(12px);
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.10));
+}
+.phone3d-cube .front::before{
+  content:'';
+  position:absolute;
+  inset:10px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);
+  pointer-events:none;
+}
+.phone3d-cube .front::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:22px;
+  background:linear-gradient(135deg, rgba(255,255,255,.12), transparent 45%);
+  mix-blend-mode:screen;
+  opacity:.35;
+  pointer-events:none;
+}
+.phone3d-cube .front img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent;
+  display:block;
+}
+
+.phone3d-cube .back{
+  transform: rotateY(180deg) translateZ(12px);
+  background: radial-gradient(800px 300px at 50% 0%, rgba(0,0,0,.20), rgba(0,0,0,.45));
+}
+.phone3d-cube .back img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent;
+  display:block;
+  filter:saturate(0.95) contrast(0.95) brightness(0.85);
+}
+.phone3d-cube .back::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.55));
+}
+
+/* السماكات */
+.phone3d-cube .right{ transform: rotateY(90deg) translateZ(12px); width:24px; left:auto; right:-12px; border-radius:14px; }
+.phone3d-cube .left{ transform: rotateY(-90deg) translateZ(12px); width:24px; right:auto; left:-12px; border-radius:14px; }
+.phone3d-cube .top{ transform: rotateX(90deg) translateZ(12px); height:24px; bottom:auto; top:-12px; border-radius:14px; }
+.phone3d-cube .bottom{ transform: rotateX(-90deg) translateZ(12px); height:24px; top:auto; bottom:-12px; border-radius:14px; }
+
+/* ✅ اللّيبل يكون بنفس عرض الهاتف عشان ما يكبر الإطار */
+.phone3d-label{
+  width:160px;
+  max-width:160px;
+  margin:0;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(15,27,51,.70);
+  color:var(--text);
+  font-size:13px;
+  backdrop-filter: blur(8px);
+  text-align:center;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================
+   RESULTS
+   ========================= */
+.span2 { grid-column: 1 / -1; }
+
+.results{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap:14px;
+}
+
+.result-card{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  border-radius:16px;
+  padding:12px;
+  cursor:pointer;
+  transition:transform .12s ease, border-color .12s ease;
+}
+.result-card:hover{
+  transform:translateY(-1px);
+  border-color:rgba(90,167,255,.45);
+}
+
+.thumb{
+  width:100%;
+  border-radius:14px;
+  overflow:hidden;
+  background: rgba(255,255,255,.04);
+  margin-bottom:10px;
+  /* Let the image define height (no huge empty area) */
+}
+.thumb img{
+  width:100%;
+  height:auto;
+  max-height:180px;
+  object-fit:contain;
+  display:block;
+  background:transparent;
+}
+
+.result-card .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.result-card h3{margin:0;font-size:15px}
+.score{
+  border-radius:999px;
+  padding:6px 10px;
+  background:rgba(65,209,138,.12);
+  border:1px solid rgba(65,209,138,.3);
+  color:var(--good);
+  font-weight:800;
+}
+
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.specs span{
+  font-size:12px;
+  color:var(--muted);
+  border:1px solid var(--line);
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.02);
+}
+.explain{display:flex;flex-direction:column;gap:8px;font-size:13px}
+
+/* =========================
+   CHAT
+   ========================= */
+.chat{
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  min-height:220px;
+  max-height:320px;
+  overflow:auto;
+  background:rgba(0,0,0,.12);
+}
+.msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:90%}
+.msg.user{
+  background:rgba(90,167,255,.18);
+  border:1px solid rgba(90,167,255,.35);
+  margin-left:auto;
+}
+.msg.bot{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+}
+.msg.typing{opacity:.75;font-style:italic}
+
+/* template uses chat-row */
+.chat-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.chat-row input{flex:1;min-width:220px}
+
+.chat-results{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.chat-results .mini{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px;
+  background:rgba(255,255,255,.03);
+}
+.chat-results .mini b{color:var(--accent)}
+
+.chat-results .mini{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chat-results .mini:hover{border-color:rgba(255,255,255,.22)}
+.chat-results .mini .thumb{
+  width:56px;height:56px;border-radius:12px;object-fit:contain;
+  background: var(--bg);
+  padding:8px;
+  flex:0 0 56px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(0,0,0,.18);
+}
+.chat-results .mini-title{font-size:13px;line-height:1.4}

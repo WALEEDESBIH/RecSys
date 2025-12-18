@@ -1,0 +1,238 @@
+{% load static l10n %}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smartphone Recommender (Django) — Chatbot + 3D</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'img/download.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>Smartphone Recommender</h1>
+     
+        </div>
+      </div>
+     
+    </div>
+  </header>
+
+  <main class="container grid">
+
+    <section class="card">
+      <h2>3D Phone Preview</h2>
+      <p class="muted">Click any result card to update the 3D label.</p>
+      <div class="viewer">
+        <div class="phone3d-scene" id="phone3dScene">
+          <div class="phone3d-cube" id="phoneCube" aria-label="3D phone preview">
+            <div class="face front"><img id="phone3dImg" src="{% static 'img/phone_placeholder.png' %}" alt="Phone image" /></div>
+            <div class="face back"><img id="phone3dBackImg" src="{% static 'img/phone_placeholder.png' %}" alt="" /></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+          </div>
+          <div class="phone3d-label" id="phone3dLabel">Click any result card to update the 3D label.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Chatbot</h2>
+      <div id="chat" class="chat"></div>
+      <div class="chat-row">
+        <input id="chatInput" type="text" placeholder="Try: budget 200 to 400, 5g, ram 6, storage 128" />
+        <button id="chatSend" class="btn">Send</button>
+        <button id="chatReset" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+      <div id="chatResults" class="chat-results"></div>
+      <small class="muted">The bot updates preferences and fetches recommendations.</small>
+    </section>
+
+    <section class="card span2">
+      <h2>Preferences</h2>
+
+      {% localize off %}
+      <form class="form" method="post" action="{% url 'recommend_ui' %}">
+
+        {% csrf_token %}
+
+        <div class="row">
+          <div class="field">
+            <label>Price from</label>
+            <input type="number" name="min_price" value="{{ prefs.min_price|default_if_none:'' }}" placeholder="e.g., 200" />
+          </div>
+          <div class="field">
+            <label>Price to</label>
+            <input type="number" name="max_price" value="{{ prefs.max_price|default_if_none:'' }}" placeholder="e.g., 400" />
+          </div>
+          <div class="field">
+            <label>Brand</label>
+            <select name="brands" multiple>
+              {% for b in brands %}
+                <option value="{{ b }}" {% if prefs.brands and b in prefs.brands %}selected{% endif %}>{{ b|capfirst }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Top N</label>
+            <input type="number" name="top_n" value="{{ prefs.top_n|default:10 }}" min="1" max="50" />
+          </div>
+
+          <div class="field checks">
+            <label>Requirements</label>
+            <label class="check">
+              <input type="checkbox" name="require_5g" {% if prefs.require_5g %}checked{% endif %} />
+              Must support 5G
+            </label>
+            <label class="check">
+              <input type="checkbox" name="require_fast_charge" {% if prefs.require_fast_charge %}checked{% endif %} />
+              Must support fast charging
+            </label>
+          </div>
+
+          <div class="field">
+            <label>Min RAM (GB)</label>
+            <input type="number" step="1" name="min_ram" value="{{ prefs.min_ram|default_if_none:'' }}" placeholder="e.g., 6" />
+          </div>
+
+          <div class="field">
+            <label>Min Storage (GB)</label>
+            <input type="number" step="1" name="min_storage" value="{{ prefs.min_storage|default_if_none:'' }}" placeholder="e.g., 128" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Release year (minimum)</label>
+            <input type="number" name="min_year" value="{{ prefs.min_year|default_if_none:'' }}" placeholder="e.g., 2022" />
+          </div>
+          <div class="field">
+            <label>Max weight (g)</label>
+            <input type="number" name="max_weight" value="{{ prefs.max_weight|default_if_none:'' }}" placeholder="e.g., 200" />
+          </div>
+          <div class="field">
+            <label>Screen size from (inch)</label>
+            <input type="number" step="0.1" name="min_screen" value="{{ prefs.min_screen|default_if_none:'' }}" placeholder="e.g., 6.4" />
+          </div>
+          <div class="field">
+            <label>Screen size to (inch)</label>
+            <input type="number" step="0.1" name="max_screen" value="{{ prefs.max_screen|default_if_none:'' }}" placeholder="e.g., 6.9" />
+          </div>
+        </div>
+
+        <details class="weights">
+          <summary>Feature importance (weights)</summary>
+          <div class="row">
+            <div class="field"><label>Performance</label><input type="number" step="0.5" name="w_performance" value="{{ prefs.weights.performance|default:1 }}" /></div>
+            <div class="field"><label>Camera</label><input type="number" step="0.5" name="w_camera" value="{{ prefs.weights.camera|default:1 }}" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Battery</label><input type="number" step="0.5" name="w_battery" value="{{ prefs.weights.battery|default:1 }}" /></div>
+            <div class="field"><label>Display</label><input type="number" step="0.5" name="w_display" value="{{ prefs.weights.display|default:1 }}" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Year</label><input type="number" step="0.5" name="w_year" value="{{ prefs.weights.year|default:1 }}" /></div>
+            <div class="field"><label>Weight</label><input type="number" step="0.5" name="w_weight" value="{{ prefs.weights.weight|default:1 }}" /></div>
+          </div>
+          <small>Higher value means the feature matters more in ranking.</small>
+        </details>
+
+        <div class="row actions">
+          <button class="btn primary" type="submit">Recommend</button>
+          <span class="muted">Prices are shown in USD.</span>
+        </div>
+      </form>
+      {% endlocalize %}
+    </section>
+
+    <section class="card span2">
+      <h2>Results</h2>
+
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if results and results|length > 0 %}
+        <div class="results">
+          {% for r in results %}
+            <article class="result-card" data-model="{{ r.model }}" data-score="{{ r.final_score_pct }}">
+              <div class="thumb">
+                {% if r.img_url %}
+                  <img src="{{ r.img_url }}" alt="{{ r.model }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{% static 'img/phone_placeholder.png' %}';" />
+                {% else %}
+                  <img src="{% static 'img/phone_placeholder.png' %}" alt="Phone" loading="lazy" />
+                {% endif %}
+              </div>
+              <div class="content">
+                <div class="head">
+                  <div>
+                    <h3>{{ r.brand_name|capfirst }} — {{ r.model }}</h3>
+                    <p class="muted">Price: <b>{{ r.price_display }}</b> | Score: <b>{{ r.final_score_pct }}%</b></p>
+                  </div>
+                  <div class="score">{{ r.final_score_pct }}%</div>
+                </div>
+
+                <div class="specs">
+                  <span>RAM: {{ r.ram_capacity }} GB</span>
+                  <span>Storage: {{ r.internal_memory }} GB</span>
+                  <span>Screen: {{ r.screen_size }} inch</span>
+                  <span>Display: {{ r.display_type }}</span>
+                  <span>Battery: {{ r.battery_capacity }} mAh</span>
+                  {% if r.is_5g %}<span class="tag">5G</span>{% endif %}
+                </div>
+
+                <div class="why">
+                  <div>
+                    <h4>Pros</h4>
+                    <ul>
+                      {% for p in r.pros %}
+                        <li>{{ p }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>Cons</h4>
+                    <ul>
+                      {% if r.cons and r.cons|length > 0 %}
+                        {% for c in r.cons %}
+                          <li>{{ c }}</li>
+                        {% endfor %}
+                      {% else %}
+                        <li class="muted">None</li>
+                      {% endif %}
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="breakdown">
+                  <span>Perf {{ r.breakdown.performance }}% | Camera {{ r.breakdown.camera }}% | Battery {{ r.breakdown.battery }}%</span>
+                  <span>Display {{ r.breakdown.display }}% | Year {{ r.breakdown.year }}% | Weight {{ r.breakdown.weight }}%</span>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No results yet. Use the form or the chatbot.</p>
+      {% endif %}
+    </section>
+
+  </main>
+
+  <script>window.API_BASE = "";</script>
+
+
+  <script src="{% static 'js/phone3d.js' %}"></script>
+  <script src="{% static 'js/results.js' %}"></script>
+  <script src="{% static 'js/chat.js' %}"></script>
+</body>
+</html>
